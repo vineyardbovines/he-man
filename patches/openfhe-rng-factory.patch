@@ -1,0 +1,76 @@
+diff --git a/src/core/include/math/distributiongenerator.h b/src/core/include/math/distributiongenerator.h
+index 5bc81acb11f67be972d936bd531d38bf16f7a3d3..1d08266e462976988399bbdfc684e72b29a207b6 100644
+--- a/src/core/include/math/distributiongenerator.h
++++ b/src/core/include/math/distributiongenerator.h
+@@ -62,6 +62,9 @@ class PseudoRandomNumberGenerator {
+      */
+     static void InitPRNGEngine(const std::string& libPath = std::string());
+ 
++    // Register a statically linked engine before any OpenFHE randomness is used.
++    static void SetPRNGFactory(PRNG* (*factory)());
++
+     /**
+      * @brief Returns a reference to the PRNG engine
+      *
+diff --git a/src/core/lib/math/distributiongenerator.cpp b/src/core/lib/math/distributiongenerator.cpp
+index 822fc2c01a9144f87fff76177311741d7c50be8d..43d6285fabfce06f1f70606deaedfbfeb6953e67 100644
+--- a/src/core/lib/math/distributiongenerator.cpp
++++ b/src/core/lib/math/distributiongenerator.cpp
+@@ -37,6 +37,7 @@
+ #include "math/distributiongenerator.h"
+ 
+ #include <memory>
++#include <mutex>
+ #include <string>
+ 
+ #include "utils/diagnostic_output.h"
+@@ -48,6 +49,9 @@
+ #endif
+ 
+ namespace lbcrypto {
++namespace {
++std::mutex prng_factory_mutex;
++}
+ 
+ #if defined(WITH_OPENMP)
+ std::shared_ptr<PRNG> PseudoRandomNumberGenerator::m_prng = nullptr;
+@@ -56,7 +60,15 @@ thread_local std::shared_ptr<PRNG> m_prng = nullptr;
+ #endif
+ PseudoRandomNumberGenerator::GenPRNGEngineFuncPtr PseudoRandomNumberGenerator::genPRNGEngine = nullptr;
+ 
++void PseudoRandomNumberGenerator::SetPRNGFactory(PRNG* (*factory)()) {
++    std::lock_guard<std::mutex> lock(prng_factory_mutex);
++    if (!factory || (genPRNGEngine && genPRNGEngine != factory))
++        OPENFHE_THROW("Register the PRNG factory before first OpenFHE use");
++    genPRNGEngine = factory;
++}
++
+ void PseudoRandomNumberGenerator::InitPRNGEngine(const std::string& libPath) {
++    std::lock_guard<std::mutex> lock(prng_factory_mutex);
+     if (genPRNGEngine)  // if genPRNGEngine has already been initialized
+         return;
+ 
+@@ -97,13 +109,17 @@ PRNG& PseudoRandomNumberGenerator::GetPRNG() {
+     if (m_prng == nullptr) {
+ #pragma omp critical
+         {
+-            // we would like to believe that the block of code below is a good defense line
+-            if (!genPRNGEngine)
+-                InitPRNGEngine();
+-            if (!genPRNGEngine)
++            // Selection is immutable once initialized. Snapshot under the same
++            // lock as registration; invoke user code after releasing the lock.
++            InitPRNGEngine();
++            GenPRNGEngineFuncPtr factory;
++            {
++                std::lock_guard<std::mutex> lock(prng_factory_mutex);
++                factory = genPRNGEngine;
++            }
++            if (!factory)
+                 OPENFHE_THROW("Failure to initialize the PRNG engine");
+-
+-            m_prng = std::shared_ptr<PRNG>(genPRNGEngine());
++            m_prng = std::shared_ptr<PRNG>(factory());
+             if (!m_prng)
+                 OPENFHE_THROW("Cannot create a PRNG engine");
+         }  // pragma omp critical

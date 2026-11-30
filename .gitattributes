@@ -1,0 +1,4 @@
+# Preserve byte-for-byte compiler output, including its final empty line.
+bench/heir/generated/**/lowered.mlir whitespace=-blank-at-eof
+# Empty patch context lines retain their required leading space.
+patches/*.patch whitespace=-blank-at-eol,-blank-at-eof

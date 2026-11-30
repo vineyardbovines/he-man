@@ -1,0 +1,21 @@
+{
+  "heir_release": "nightly-2026.11.29",
+  "heir_source_revision": "60f50e39e07f29e9d8a1ab542642ac1e41e770dc",
+  "openfhe_revision": "4dccf55202810278186b86e23f95a110e274ab14",
+  "openfhe_version": "1.6.1",
+  "tools": {
+    "heir-opt": {
+      "url": "https://github.com/google/heir/releases/download/nightly-2026.11.29/heir-opt-macosx_11_0_arm64",
+      "sha256": "b75f38918f13fe0cf46a3985fb76e679f6414a5ca9857aa29ad796e3fc187ebd",
+      "asset_id": 806741944,
+      "platform": "macos-arm64"
+    },
+    "heir-translate": {
+      "url": "https://github.com/google/heir/releases/download/nightly-2026.11.29/heir-translate-macosx_11_0_arm64",
+      "sha256": "24a53329102775b8fff7f50f94b05645ba0b84fbdf0355092fb1885c82e5de82",
+      "asset_id": 806741946,
+      "platform": "macos-arm64"
+    }
+  },
+  "openfhe_ref": "dev"
+}

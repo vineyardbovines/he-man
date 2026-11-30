@@ -1,0 +1,10 @@
+/build*/
+/third_party/libhcs/
+/third_party/heir/
+/third_party/openfhe/
+/third_party/openfhe-fast/
+/third_party/seal/
+/third_party/swift-he/
+/.tools/
+/.deps/
+__pycache__/

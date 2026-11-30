@@ -1,0 +1,41 @@
+{
+  "rows": 32,
+  "lanes": 1024,
+  "scheme": "bfv",
+  "plaintext_modulus": 5308417,
+  "commands": [
+    {
+      "argv": [
+        "<repo>/.tools/heir-opt",
+        "--annotate-module=backend=openfhe scheme=bfv",
+        "--mlir-to-bfv=min-slot-count=1024 plaintext-modulus=5308417 use-public-key=true",
+        "--scheme-to-openfhe=entry-function=sum_rows",
+        "<repo>/bench/heir/generated/r32-l1024-bfv/input.mlir"
+      ],
+      "seconds": 0.1575182499946095
+    },
+    {
+      "argv": [
+        "<repo>/.tools/heir-translate",
+        "--emit-openfhe-pke-header",
+        "--openfhe-include-type=install-relative",
+        "<repo>/bench/heir/generated/r32-l1024-bfv/lowered.mlir"
+      ],
+      "seconds": 0.03615004202583805
+    },
+    {
+      "argv": [
+        "<repo>/.tools/heir-translate",
+        "--emit-openfhe-pke",
+        "--openfhe-include-type=install-relative",
+        "<repo>/bench/heir/generated/r32-l1024-bfv/lowered.mlir"
+      ],
+      "seconds": 0.03457133402116597
+    }
+  ],
+  "generated_sha256": "19177cafaf963ffcd2c90cb1bb6d2c9912d82d2b29fcef2011b8c66bc729ac3c",
+  "binaries": {
+    "heir-opt": "b75f38918f13fe0cf46a3985fb76e679f6414a5ca9857aa29ad796e3fc187ebd",
+    "heir-translate": "24a53329102775b8fff7f50f94b05645ba0b84fbdf0355092fb1885c82e5de82"
+  }
+}

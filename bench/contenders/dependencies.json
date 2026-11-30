@@ -1,0 +1,16 @@
+{
+  "seal": {
+    "url": "https://github.com/microsoft/SEAL.git",
+    "tag": "v4.7.3",
+    "revision": "61cc4c779e4fac2ef13f8d3daab716298d345e2e"
+  },
+  "swift-he": {
+    "url": "https://github.com/apple/swift-homomorphic-encryption.git",
+    "tag": "1.0.7",
+    "revision": "7963f0e3ff152fe746cb41bafc82027f17445410"
+  },
+  "openfhe_base_revision": "4dccf55202810278186b86e23f95a110e274ab14",
+  "optimized_openfhe_patch": "patches/openfhe-rng-factory.patch",
+  "swift_transitive_lock": "bench/contenders/apple/Package.resolved",
+  "openfhe_ref": "dev"
+}

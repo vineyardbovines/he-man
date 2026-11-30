@@ -1,0 +1,60 @@
+name: C++ correctness
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  linux:
+    name: Linux / ${{ matrix.name }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: GCC Release
+            artifact: gcc-release
+            cc: gcc
+            cxx: g++
+            sanitizer_args: ''
+          - name: Clang ASan + UBSan
+            artifact: clang-sanitizers
+            cc: clang-18
+            cxx: clang++-18
+            sanitizer_args: --sanitize
+    env:
+      CC: ${{ matrix.cc }}
+      CXX: ${{ matrix.cxx }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes --no-install-recommends \
+            ca-certificates cmake ninja-build g++ clang-18 libclang-rt-18-dev git libgmp-dev libssl-dev pkg-config python3
+      - name: Build and check upstream and optimized implementations
+        run: python3 scripts/ci-check.py --jobs 2 ${{ matrix.sanitizer_args }}
+      - name: Check concurrent factory registration under ThreadSanitizer
+        if: matrix.artifact == 'gcc-release'
+        run: python3 scripts/ci-factory-tsan.py
+      - name: Preserve logs and validation report
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: linux-${{ matrix.artifact }}
+          path: |
+            build-ci/artifacts/
+            build-ci/**/Testing/Temporary/LastTest.log
+          if-no-files-found: warn
+          retention-days: 14
